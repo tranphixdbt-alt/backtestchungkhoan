@@ -1,0 +1,2 @@
+Đề xuất: Cần cấu hình backtest_engine bắt buộc giữ vị thế ít nhất 3 phiên (T+3) để đảm bảo kết quả backtest có thể thực hiện được ngoài đời thực.
+hêm tiêu chí Giá trị giao dịch trung bình 20 phiên > 1-2 tỷ VNĐ để loại bỏ các "mã rác", tránh làm nhiễu bảng xếp hạng xác suất thắng.

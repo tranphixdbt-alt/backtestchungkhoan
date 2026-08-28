@@ -1,0 +1,234 @@
+//@version=6
+
+indicator("benthanh2026", overlay = true, max_bars_back = 5000, max_boxes_count = 500, max_labels_count = 500, max_lines_count = 500)
+import TradingView/ta/10
+
+//
+
+mau_do = color.rgb(255, 0, 0)
+mau_do_dam = color.rgb(206, 48, 48)
+mau_xanh_la = color.rgb(0, 255, 0) 
+mau_xanh_la_dam = color.rgb(31, 136, 34)
+mau_xanh_duong = color.rgb(0, 0, 255)
+mau_xanh_duong_nhat = color.rgb(73, 167, 255) 
+mau_vang = color.rgb(255, 205, 69) 
+mau_den = color.rgb(0, 0, 0)
+mau_trang = color.rgb(255, 255, 255)
+mau_cam = color.rgb(255, 166, 0)
+mau_hong = color.rgb(255, 0, 234)
+mau_tim = color.rgb(162, 0, 255)
+mau_xam = color.rgb(0, 0, 0, 85)
+mau_xam_dam = color.rgb(0, 0, 0, 50)
+mau_reu = color.rgb(6, 131, 147)
+mau_trong_suot = color.rgb(255, 255, 255, 100)
+bg_xanh_nhat = color.rgb(0, 255, 0, 90)
+bg_do_nhat = color.rgb(255, 0, 0, 90)
+
+bi = bar_index
+
+nen_xanh = (close > open) or (close[1] > open[1] and close == open)
+nen_do = (close < open) or (close[1] < open[1] and close == open)
+cd_nen = high - low
+than_nen = math.abs(close - open)
+
+h = high 
+l = low 
+o = open 
+c = close 
+
+//
+
+//"BB", title="Bollinger Bands", overlay=true, timeframe="", timeframe_gaps=true)
+bb_group = "⚙️ Bollinger Bands"
+length = input.int(20, minval=1, group = bb_group)
+maType = input.string("SMA", "Basis MA Type", options = ["SMA", "EMA", "SMMA (RMA)", "WMA", "VWMA"], group = bb_group)
+src = input(close, title="Source", group = bb_group)
+mult = input.float(2.0, minval=0.001, maxval=50, title="StdDev", group = bb_group)
+
+ma(source, length, _type) =>
+    switch _type
+        "SMA" => ta.sma(source, length)
+        "EMA" => ta.ema(source, length)
+        "SMMA (RMA)" => ta.rma(source, length)
+        "WMA" => ta.wma(source, length)
+        "VWMA" => ta.vwma(source, length)
+
+basis = ma(src, length, maType)
+dev = mult * ta.stdev(src, length)
+upper = basis + dev
+lower = basis - dev
+offset = input.int(0, "Offset", minval = -500, maxval = 500, display = display.data_window, group = bb_group)
+//plot(basis, "Basis", color=#2962FF, offset = offset)
+//fill(p1, p2, title = "Background", color=color.rgb(33, 150, 243, 95))
+
+//
+
+//'Supertrend ver6', overlay = true)//, format = format.price, precision = 2, timeframe = '')
+
+signal_group = "⚙️ Signal"
+Periods = input(title = 'THS1', defval = 10, group = signal_group)
+src_2 = input(hl2, title = 'Source', group = signal_group)
+Multiplier = input.float(title = 'THS2', step = 0.1, defval = 3.0, group = signal_group)
+changeATR = input(title = 'Change ', defval = true, group = signal_group)
+//showsignals = input(title = 'Show Buy/Sell Signals ?', defval = true, group = signal_group)
+//highlighting = input(title = 'Highlighter On/Off ?', defval = true, group = signal_group)
+
+i_cl_lbl_up_tool_2 = input.color(mau_xanh_la, "", group = signal_group, inline = "tool")
+i_cl_lbl_dn_tool_2 = input.color(mau_do, "", group = signal_group, inline = "tool")
+mau_up = input.color(color.rgb(111, 242, 164), "", group = signal_group, inline = "tool")
+mau_dn = input.color(color.rgb(252, 216, 237), "", group = signal_group, inline = "tool")
+i_cl_txt_tool_2 = input.color(mau_den, "", group = signal_group, inline = "tool")
+i_txt_size_tool_2 = input.string(size.normal, "", options = [size.tiny, size.small, size.normal, size.large, size.huge], group = signal_group, inline = "tool")
+
+bang_tk_group = "⚙️ Bảng theo dõi"
+i_bang_tk_1 = input.bool(true, "Bảng theo dõi", inline = "tk")//, group = bang_tk_group)
+
+i_mau_khung_bang_tk_1 = input.color(mau_xanh_duong, "", inline = "tk")//, group = bang_tk_group)
+i_mau_vien_bang_tk_1 = input.color(mau_trong_suot, "", inline = "tk")//, group = bang_tk_group)
+i_mau_bg_tieude_tk_1 = input.color(mau_trong_suot, "", inline = "tk")//, group = bang_tk_group)
+
+i_mau_chu_tieude_bang_tk_1 = input.color(mau_hong, "", inline = "tk")//, group = bang_tk_group)
+i_mau_chu_1_bang_tk_1 = input.color(mau_do, "", inline = "tk")//, group = bang_tk_group)
+i_mau_chu_2_bang_tk_1 = input.color(mau_xanh_duong, "", inline = "tk")//, group = bang_tk_group)
+i_size_chu_tieude_bang_tk_1 = input.string(size.large, "", options = [size.tiny, size.small, size.normal, size.large, size.huge], inline = "tk")//, group = bang_tk_group)
+i_size_chu_bang_tk_1 = input.string(size.normal, "", options = [size.tiny, size.small, size.normal, size.large, size.huge], inline = "tk")//, group = bang_tk_group)
+i_vitri_bang_1 = input.string(position.top_right, "", options = [position.top_right, position.top_center, position.top_left, position.middle_right, position.middle_center, position.middle_left, position.bottom_right, position.bottom_center, position.bottom_left], inline = "tk")//, group = bang_tk_group)
+
+
+atr2 = ta.sma(ta.tr, Periods)
+atr = changeATR ? ta.atr(Periods) : atr2
+up = src_2 - Multiplier * atr
+up1 = nz(up[1], up)
+up := close[1] > up1 ? math.max(up, up1) : up
+dn = src_2 + Multiplier * atr
+dn1 = nz(dn[1], dn)
+dn := close[1] < dn1 ? math.min(dn, dn1) : dn
+trend = 1
+trend := nz(trend[1], trend)
+trend := trend == -1 and close > dn1 ? 1 : trend == 1 and close < up1 ? -1 : trend
+
+//upPlot = plot(trend == 1 ? up : na, title = 'Up Trend', style = plot.style_linebr, linewidth = 2, color = color.new(color.green, 0))
+//buy = trend == 1 and trend[1] == -1
+//plotshape(buy ? up : na, title = 'UpTrend Begins', location = location.absolute, style = shape.circle, size = size.tiny, color = color.new(color.green, 0))
+//plotshape(buy and showsignals ? up : na, title = 'Buy', text = 'Buy', location = location.absolute, style = shape.labelup, size = size.tiny, color = color.new(color.green, 0), textcolor = color.new(color.white, 0))
+
+//dnPlot = plot(trend == 1 ? na : dn, title = 'Down Trend', style = plot.style_linebr, linewidth = 2, color = color.new(color.red, 0))
+//sell = trend == -1 and trend[1] == 1
+//plotshape(sell ? dn : na, title = 'DownTrend Begins', location = location.absolute, style = shape.circle, size = size.tiny, color = color.new(color.red, 0))
+//plotshape(sell and showsignals ? dn : na, title = 'Sell', text = 'Sell', location = location.absolute, style = shape.labeldown, size = size.tiny, color = color.new(color.red, 0), textcolor = color.new(color.white, 0))
+//mPlot = plot(ohlc4, title = '', style = plot.style_circles, linewidth = math.max(1, 0))
+//longFillColor = highlighting ? trend == 1 ? color.rgb(79, 177, 82, 90) : color.white : color.white
+//shortFillColor = highlighting ? trend == -1 ? color.rgb(255, 82, 82, 90) : color.white : color.white
+//fill(mPlot, upPlot, title = 'UpTrend Highligter', color = longFillColor)
+//fill(mPlot, dnPlot, title = 'DownTrend Highligter', color = shortFillColor)
+//alertcondition(buy, title = 'SuperTrend Buy', message = 'SuperTrend Buy!')
+//alertcondition(sell, title = 'SuperTrend Sell', message = 'SuperTrend Sell!')
+//changeCond = trend != trend[1]
+//alertcondition(changeCond, title = 'SuperTrend Direction Change', message = 'SuperTrend has changed direction!')
+
+// Signal 
+
+buy = trend == 1 and trend[1] == -1
+en_buy = buy ? l : na
+sl_buy = buy ? up : na
+tp_buy = buy ? c * 1.25 : na
+time_buy = buy ? time : na
+
+sell = trend == -1 and trend[1] == 1
+en_sell = sell ? h : na
+sl_sell = sell ? dn : na
+tp_sell = sell ? c / 1.25 : na
+time_sell = sell ? time : na
+
+var buy_var = false 
+var float en_buy_var = na
+var float sl_buy_var = na
+var float tp_buy_var = na
+var int time_buy_var = na
+
+var sell_var = false 
+var float en_sell_var = na
+var float sl_sell_var = na
+var float tp_sell_var = na
+var int time_sell_var = na
+
+if buy
+    buy_var := true
+    en_buy_var := en_buy 
+    sl_buy_var := sl_buy 
+    tp_buy_var := tp_buy
+    time_buy_var := time_buy
+    sell_var := false
+    en_sell_var := na 
+    sl_sell_var := na 
+    tp_sell_var := na
+    time_sell_var := na
+else if sell
+    buy_var := false
+    en_buy_var := na 
+    sl_buy_var := na 
+    tp_buy_var := na
+    time_buy_var := na
+    sell_var := true
+    en_sell_var := en_sell 
+    sl_sell_var := sl_sell 
+    tp_sell_var := tp_sell
+    time_sell_var := time_sell
+
+if buy_var[1] and buy_var[0]
+    sl_buy_var := up
+else if sell_var[1] and sell_var[0]
+    sl_sell_var := dn
+
+
+color_fill_signal = buy_var ? mau_up : sell_var ? mau_dn : na
+
+p1 = plot(upper, "Upper", color=color_fill_signal, offset = offset)
+p2 = plot(lower, "Lower", color=color_fill_signal, offset = offset)
+fill(p1, p2, color = color_fill_signal)
+
+var ar_signal_label = array.new_label()
+
+if buy
+    array.push(ar_signal_label, label.new(bi, lower, "MUA:"+ str.tostring(en_buy, format.mintick), xloc.bar_index, yloc.price, i_cl_lbl_up_tool_2, label.style_label_up, i_cl_txt_tool_2, i_txt_size_tool_2, text_formatting = text.format_none, force_overlay = true))
+else if sell
+    array.push(ar_signal_label, label.new(bi, upper, "BÁN:"+ str.tostring(en_sell, format.mintick), xloc.bar_index, yloc.price, i_cl_lbl_dn_tool_2, label.style_label_down, i_cl_txt_tool_2, i_txt_size_tool_2, text_formatting = text.format_none, force_overlay = true))
+
+var label lbl_kc_ht = na
+label.delete(lbl_kc_ht)
+lbl_kc_ht := label.new(bi, buy_var ? up : sell_var ? dn : na,
+ buy_var ? "-->HT:" + str.tostring(up, format.mintick) : sell_var ? "-->KC:" + str.tostring(dn, format.mintick) : na,
+  xloc.bar_index, yloc.price, mau_trong_suot, label.style_label_left,
+  i_cl_txt_tool_2, i_txt_size_tool_2, text_formatting = text.format_none, force_overlay = true)
+
+// Bảng
+
+
+if barstate.islast and i_bang_tk_1
+    var table t_1 = table.new(position = i_vitri_bang_1, columns = 2, rows = 7, bgcolor = mau_trong_suot,
+     frame_color = i_mau_vien_bang_tk_1, frame_width = 1, border_color = i_mau_chu_2_bang_tk_1, border_width = 1, force_overlay = true)
+
+    mau_bg_bang = buy_var ? mau_up : sell_var ? mau_dn : na
+    table.merge_cells(t_1, 0, 0, 1, 0)
+    table.cell(t_1, 0, 0, syminfo.ticker, bgcolor = i_mau_bg_tieude_tk_1, text_size =  size.huge, text_color = mau_xanh_duong, text_formatting = text.format_none)
+
+    table.cell(t_1, 0, 1, buy_var ? "VÙNG XANH MUA" : sell_var ? "VÙNG HỒNG BÁN" : na, bgcolor = mau_bg_bang, text_size = i_size_chu_bang_tk_1, text_color = i_mau_chu_1_bang_tk_1, text_formatting = text.format_none, text_halign = text.align_center)
+    table.cell(t_1, 0, 2, buy_var ? "Ngày Mua" : sell_var ? "Ngày Bán" : na, bgcolor = mau_bg_bang, text_size = i_size_chu_bang_tk_1, text_color = i_mau_chu_2_bang_tk_1, text_formatting = text.format_none, text_halign = text.align_center)
+    table.cell(t_1, 0, 3, buy_var? "Đang lãi" : sell_var ? "Tránh giảm" : na, bgcolor = mau_bg_bang, text_size = i_size_chu_bang_tk_1, text_color = i_mau_chu_2_bang_tk_1, text_formatting = text.format_none, text_halign = text.align_center)
+    table.cell(t_1, 0, 4, buy_var ? "Mục tiêu" : sell_var ? "______" : na, bgcolor = mau_bg_bang, text_size = i_size_chu_bang_tk_1, text_color = i_mau_chu_2_bang_tk_1, text_formatting = text.format_none, text_halign = text.align_center)
+    table.cell(t_1, 0, 5, buy_var ? "Hỗ trợ" : sell_var ? "Kháng cự" : na, bgcolor = mau_bg_bang, text_size = i_size_chu_bang_tk_1, text_color = i_mau_chu_1_bang_tk_1, text_formatting = text.format_none, text_halign = text.align_center)
+
+    table.cell(t_1, 1, 1, buy_var ? str.tostring(en_buy_var, format.mintick) : sell_var ? str.tostring(en_sell_var, format.mintick) : na, bgcolor = mau_bg_bang, text_size = i_size_chu_bang_tk_1, text_color = i_mau_chu_1_bang_tk_1, text_formatting = text.format_none)
+    table.cell(t_1, 1, 2, buy_var ? str.format_time(time_buy_var, "dd/MM/yyyy", "UTC+7") : sell_var ? str.format_time(time_sell_var, "dd/MM/yyyy", "UTC+7") : na, bgcolor = mau_bg_bang, text_size = i_size_chu_bang_tk_1, text_color = i_mau_chu_2_bang_tk_1, text_formatting = text.format_none)
+    table.cell(t_1, 1, 3,
+     (buy_var and c >= en_buy_var) ? "+" + str.tostring(math.round((c / en_buy_var - 1) * 100, 2)) + "%" :
+     (sell_var and c <= en_sell_var) ? "+" + str.tostring(math.round((en_sell_var / c - 1) * 100, 2)) + "%" :
+     (buy_var and c < en_buy_var) ? "-" + str.tostring(math.round((en_buy_var / c - 1) * 100, 2)) + "%" :
+     (sell_var and c > en_sell_var) ? "-" + str.tostring(math.round((c / en_sell_var - 1) * 100, 2)) + "%" : na,
+     bgcolor = mau_bg_bang, text_size = i_size_chu_bang_tk_1, text_color = i_mau_chu_2_bang_tk_1, text_formatting = text.format_none)
+    table.cell(t_1, 1, 4, buy_var ? str.tostring(tp_buy_var, format.mintick) : sell_var ? "_____" : na, bgcolor = mau_bg_bang, text_size = i_size_chu_bang_tk_1, text_color = i_mau_chu_2_bang_tk_1, text_formatting = text.format_none)
+    table.cell(t_1, 1, 5,  buy_var ? str.tostring(sl_buy_var, format.mintick) : sell_var ? str.tostring(sl_sell_var, format.mintick) : na, bgcolor = mau_bg_bang, text_size = i_size_chu_bang_tk_1, text_color = i_mau_chu_1_bang_tk_1, text_formatting = text.format_none)
+
+    table.merge_cells(t_1, 0, 6, 1, 6)
+    table.cell(t_1, 0, 6, "0898.910.998-THS", bgcolor = i_mau_bg_tieude_tk_1, text_size = i_size_chu_tieude_bang_tk_1, text_color = mau_tim, text_formatting = text.format_none, text_halign = text.align_center)
+    
